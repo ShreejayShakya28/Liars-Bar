@@ -1,5 +1,5 @@
 import { nanoid } from "nanoid";
-import { InMemoryRoomRepository } from "../infrastructure/repositories/InMemoryRoomRepository.js";
+import { roomRepository } from "../infrastructure/repositories/InMemoryRoomRepository.js";
 import type { GameRoom, Player, PublicGameState, RoomSettings } from "shared";
 
 const DEFAULT_SETTINGS: RoomSettings = {
@@ -11,7 +11,7 @@ const DEFAULT_SETTINGS: RoomSettings = {
 };
 
 class RoomService {
-  constructor(private repo: InMemoryRoomRepository) {}
+  constructor(private repo: typeof roomRepository) {}
 
   createRoom(playerName: string, socketId: string) {
     const room: GameRoom = {
@@ -132,4 +132,4 @@ class RoomService {
   }
 }
 
-export const roomService = new RoomService(new InMemoryRoomRepository());
+export const roomService = new RoomService(roomRepository);

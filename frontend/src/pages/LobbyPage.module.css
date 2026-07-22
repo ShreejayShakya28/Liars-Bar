@@ -1,0 +1,177 @@
+.container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse at center, #1a1a2e 0%, #0f0f1a 100%);
+}
+
+.card {
+  background: #16213e;
+  border: 1px solid #0f3460;
+  border-radius: 16px;
+  padding: 40px;
+  width: 440px;
+  max-width: 90vw;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-shadow: 0 0 60px rgba(15, 52, 96, 0.5);
+}
+
+.loading {
+  text-align: center;
+  color: #8899aa;
+  font-size: 1.1rem;
+}
+
+.title {
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #eee;
+}
+
+.roomCode {
+  background: #1a1a2e;
+  border: 1px solid #0f3460;
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.roomCode:hover {
+  border-color: #e94560;
+}
+
+.codeLabel {
+  font-size: 0.8rem;
+  color: #8899aa;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.code {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 8px;
+  color: #e94560;
+  font-family: monospace;
+}
+
+.copyHint {
+  font-size: 0.75rem;
+  color: #556;
+}
+
+.playerList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.listTitle {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #8899aa;
+  margin-bottom: 4px;
+}
+
+.playerRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #1a1a2e;
+  border-radius: 8px;
+  padding: 10px 14px;
+}
+
+.seatBadge {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #0f3460;
+  color: #eee;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.playerName {
+  flex: 1;
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hostBadge {
+  font-size: 0.65rem;
+  font-weight: 700;
+  background: #e94560;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 1px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.btnStart {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  background: #e94560;
+  color: #fff;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.btnStart:hover:not(:disabled) {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+.btnStart:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btnLeave {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #0f3460;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  background: transparent;
+  color: #8899aa;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btnLeave:hover {
+  border-color: #e94560;
+  color: #e94560;
+}
+
+.waiting {
+  text-align: center;
+  color: #8899aa;
+  font-size: 0.9rem;
+  padding: 8px 0;
+}

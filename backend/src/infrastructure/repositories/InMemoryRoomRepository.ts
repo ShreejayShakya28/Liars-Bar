@@ -19,3 +19,5 @@ export class InMemoryRoomRepository {
     return Array.from(this.rooms.values());
   }
 }
+
+export const roomRepository = new InMemoryRoomRepository();

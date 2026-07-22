@@ -1,12 +1,31 @@
 import type { Server as SocketIOServer, Socket } from "socket.io";
 import type { ClientToServerEvents, ServerToClientEvents } from "shared";
+import { roomService } from "../application/RoomService.js";
+import { gameService } from "../application/GameService.js";
 
 export function registerGameHandlers(
   io: SocketIOServer<ClientToServerEvents, ServerToClientEvents>,
   socket: Socket<ClientToServerEvents, ServerToClientEvents>
 ) {
   socket.on("game:start", ({ roomId }) => {
-    console.log(`Game start requested for room ${roomId} by ${socket.id}`);
+    try {
+      const room = gameService.startGame(roomId, socket.id);
+
+      io.to(roomId).emit(
+        "game:roundStarted",
+        roomService.getPublicState(roomId)
+      );
+
+      for (const player of room.players) {
+        if (player.isAlive) {
+          io.to(player.socketId).emit("game:privateHand", {
+            hand: player.hand,
+          });
+        }
+      }
+    } catch (err: any) {
+      socket.emit("room:error", { message: err.message });
+    }
   });
 
   socket.on("game:playCards", ({ roomId, cardIds }) => {
@@ -18,6 +37,11 @@ export function registerGameHandlers(
   });
 
   socket.on("game:requestState", ({ roomId }) => {
-    console.log(`State requested for room ${roomId} by ${socket.id}`);
+    try {
+      const state = roomService.getPublicState(roomId);
+      socket.emit("game:state", state);
+    } catch (err: any) {
+      socket.emit("room:error", { message: err.message });
+    }
   });
 }

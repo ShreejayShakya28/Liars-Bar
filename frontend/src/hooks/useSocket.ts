@@ -1,0 +1,42 @@
+import { useEffect } from "react";
+import { socket } from "../services/socketClient";
+import { useGameStore } from "../stores/gameStore";
+import { useConnectionStore } from "../stores/connectionStore";
+
+export function useSocket() {
+  const { setPublicState, setHand, setLastRouletteResult } = useGameStore();
+  const { setConnected } = useConnectionStore();
+
+  useEffect(() => {
+    socket.connect();
+    setConnected(true);
+
+    socket.on("connect", () => setConnected(true));
+    socket.on("disconnect", () => setConnected(false));
+
+    socket.on("room:error", ({ message }) => {
+      alert(message);
+    });
+
+    socket.on("game:state", (state) => {
+      setPublicState(state);
+    });
+
+    socket.on("game:privateHand", ({ hand }) => {
+      setHand(hand);
+    });
+
+    socket.on("game:rouletteResult", (result) => {
+      setLastRouletteResult(result);
+    });
+
+    return () => {
+      socket.off("connect");
+      socket.off("disconnect");
+      socket.off("room:error");
+      socket.off("game:state");
+      socket.off("game:privateHand");
+      socket.off("game:rouletteResult");
+    };
+  }, []);
+}
