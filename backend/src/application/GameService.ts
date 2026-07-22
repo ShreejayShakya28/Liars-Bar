@@ -155,10 +155,7 @@ export class GameService {
     if (!caller.isAlive) throw new Error("You are dead");
 
     const revealedCards = [...room.lastMove.cards];
-    const wasTruthful = this.liarDeckRules.isTruthful(
-      room.lastMove,
-      room.tableRank!
-    );
+    const wasTruthful = this.liarDeckRules.isTruthful(room.lastMove);
 
     const targetId = room.lastMove.playerId;
     const liarId = wasTruthful ? caller.id : targetId;

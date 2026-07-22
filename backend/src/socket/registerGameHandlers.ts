@@ -71,11 +71,7 @@ export function registerGameHandlers(
         wasTruthful: result.wasTruthful,
       });
 
-      const targetPlayer = room.players.find(
-        (p) => p.id === result.targetId
-      );
-
-      io.to(roomId).emit("game:rouletteResult", {
+        io.to(roomId).emit("game:rouletteResult", {
         playerId: result.roulettePlayerId,
         playerName:
           room.players.find((p) => p.id === result.roulettePlayerId)

@@ -12,13 +12,14 @@ export function useSocket() {
     setLastRouletteResult,
     addLog,
     setPlayAgainStatus,
-    publicState,
   } = useGameStore();
   const { setConnected } = useConnectionStore();
 
   useEffect(() => {
     socket.connect();
     setConnected(true);
+
+    const st = () => useGameStore.getState();
 
     socket.on("connect", () => setConnected(true));
     socket.on("disconnect", () => setConnected(false));
@@ -42,20 +43,23 @@ export function useSocket() {
     });
 
     socket.on("game:cardsPlayed", ({ playerId, count }) => {
+      const ps = st().publicState;
       const name =
-        publicState?.players.find((p) => p.id === playerId)?.name ?? "Unknown";
+        ps?.players.find((p) => p.id === playerId)?.name ?? "Unknown";
       addLog(`${name} played ${count} card${count > 1 ? "s" : ""}`);
     });
 
-    socket.on("game:liarRevealed", ({ callerId, targetId, wasTruthful }) => {
+    socket.on("game:liarRevealed", ({ callerId, targetId, cards, wasTruthful }) => {
+      const ps = st().publicState;
       const callerName =
-        publicState?.players.find((p) => p.id === callerId)?.name ?? "Unknown";
+        ps?.players.find((p) => p.id === callerId)?.name ?? "Unknown";
       const targetName =
-        publicState?.players.find((p) => p.id === targetId)?.name ?? "Unknown";
+        ps?.players.find((p) => p.id === targetId)?.name ?? "Unknown";
+      const cardStr = cards.map((c) => c.rank).join(", ");
       if (wasTruthful) {
-        addLog(`${callerName} called liar on ${targetName} — ${targetName} was truthful!`);
+        addLog(`${callerName} called liar on ${targetName} — ${targetName} was truthful! (${cardStr})`);
       } else {
-        addLog(`${callerName} called liar on ${targetName} — ${targetName} was caught lying!`);
+        addLog(`${callerName} called liar on ${targetName} — ${targetName} was caught lying! (${cardStr})`);
       }
     });
 

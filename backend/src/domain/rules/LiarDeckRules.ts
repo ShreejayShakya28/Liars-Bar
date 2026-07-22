@@ -1,9 +1,9 @@
-import type { Card, CardRank, PlayedMove, TableRank } from "shared";
+import type { PlayedMove, TableRank } from "shared";
 
 export class LiarDeckRules {
-  isTruthful(move: PlayedMove, tableRank: TableRank): boolean {
+  isTruthful(move: PlayedMove): boolean {
     return move.cards.every(
-      (card) => card.rank === tableRank || card.rank === "JOKER"
+      (card) => card.rank === move.declaredRank || card.rank === "JOKER"
     );
   }
 
