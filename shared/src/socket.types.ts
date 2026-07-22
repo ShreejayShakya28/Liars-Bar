@@ -9,6 +9,7 @@ export interface ClientToServerEvents {
   "game:callLiar": (data: { roomId: string }) => void;
   "game:requestState": (data: { roomId: string }) => void;
   "player:updateName": (data: { roomId: string; name: string }) => void;
+  "game:playAgain": (data: { roomId: string }) => void;
 }
 
 export interface ServerToClientEvents {
@@ -33,6 +34,11 @@ export interface ServerToClientEvents {
   }) => void;
   "game:roundStarted": (data: PublicGameState) => void;
   "game:gameOver": (data: { winnerId: string; winnerName: string }) => void;
+  "game:playAgainStatus": (data: {
+    votedPlayerIds: string[];
+    allVoted: boolean;
+  }) => void;
+  "game:playAgainStarted": (data: PublicGameState) => void;
   "player:joined": (data: { playerId: string; playerName: string }) => void;
   "player:left": (data: { playerId: string; playerName: string }) => void;
 }

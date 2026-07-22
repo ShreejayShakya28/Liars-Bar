@@ -11,6 +11,7 @@ export function useSocket() {
     setHand,
     setLastRouletteResult,
     addLog,
+    setPlayAgainStatus,
     publicState,
   } = useGameStore();
   const { setConnected } = useConnectionStore();
@@ -40,13 +41,13 @@ export function useSocket() {
       setHand(hand);
     });
 
-    socket.on("game:cardsPlayed", ({ playerId, count, declaredRank }) => {
+    socket.on("game:cardsPlayed", ({ playerId, count }) => {
       const name =
         publicState?.players.find((p) => p.id === playerId)?.name ?? "Unknown";
       addLog(`${name} played ${count} card${count > 1 ? "s" : ""}`);
     });
 
-    socket.on("game:liarRevealed", ({ callerId, targetId, cards, wasTruthful }) => {
+    socket.on("game:liarRevealed", ({ callerId, targetId, wasTruthful }) => {
       const callerName =
         publicState?.players.find((p) => p.id === callerId)?.name ?? "Unknown";
       const targetName =
@@ -67,9 +68,17 @@ export function useSocket() {
       }
     });
 
-    socket.on("game:gameOver", ({ winnerId, winnerName }) => {
+    socket.on("game:gameOver", ({ winnerName }) => {
       addLog(`${winnerName} wins the game!`);
-      alert(`Game Over! ${winnerName} wins!`);
+    });
+
+    socket.on("game:playAgainStatus", ({ votedPlayerIds, allVoted }) => {
+      setPlayAgainStatus(votedPlayerIds, allVoted);
+    });
+
+    socket.on("game:playAgainStarted", (state) => {
+      setPlayAgainStatus([], false);
+      setHand([]);
     });
 
     return () => {
@@ -83,6 +92,8 @@ export function useSocket() {
       socket.off("game:liarRevealed");
       socket.off("game:rouletteResult");
       socket.off("game:gameOver");
+      socket.off("game:playAgainStatus");
+      socket.off("game:playAgainStarted");
     };
   }, []);
 }

@@ -99,6 +99,10 @@ class RoomService {
     return { playerId: leaving.id, playerName: leaving.name };
   }
 
+  getRoom(roomId: string): GameRoom | null {
+    return this.repo.getRoom(roomId);
+  }
+
   getPublicState(roomId: string): PublicGameState {
     const room = this.repo.getRoom(roomId);
     if (!room) throw new Error("Room not found");

@@ -208,6 +208,20 @@ export class GameService {
       isEliminated,
     };
   }
+
+  playAgain(roomId: string): GameRoom {
+    const room = this.repo.getRoom(roomId);
+    if (!room) throw new Error("Room not found");
+
+    for (const p of room.players) {
+      p.isAlive = true;
+      p.hand = [];
+      p.roulette = this.rouletteService.createState();
+    }
+
+    this.startRound(room);
+    return room;
+  }
 }
 
 export const gameService = new GameService(

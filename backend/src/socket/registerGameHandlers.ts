@@ -3,6 +3,8 @@ import type { ClientToServerEvents, ServerToClientEvents } from "shared";
 import { roomService } from "../application/RoomService.js";
 import { gameService } from "../application/GameService.js";
 
+const playAgainVotes = new Map<string, Set<string>>();
+
 export function registerGameHandlers(
   io: SocketIOServer<ClientToServerEvents, ServerToClientEvents>,
   socket: Socket<ClientToServerEvents, ServerToClientEvents>
@@ -113,6 +115,49 @@ export function registerGameHandlers(
     try {
       const state = roomService.getPublicState(roomId);
       socket.emit("game:state", state);
+    } catch (err: any) {
+      socket.emit("room:error", { message: err.message });
+    }
+  });
+
+  socket.on("game:playAgain", ({ roomId }) => {
+    try {
+      const room = roomService.getRoom(roomId);
+      if (!room) throw new Error("Room not found");
+
+      const player = room.players.find((p) => p.socketId === socket.id);
+      if (!player) throw new Error("Player not in room");
+
+      if (!playAgainVotes.has(roomId)) {
+        playAgainVotes.set(roomId, new Set());
+      }
+      playAgainVotes.get(roomId)!.add(player.id);
+
+      const votes = playAgainVotes.get(roomId)!;
+      const allVoted =
+        room.players.length > 0 &&
+        room.players.every((p) => votes.has(p.id));
+
+      io.to(roomId).emit("game:playAgainStatus", {
+        votedPlayerIds: Array.from(votes),
+        allVoted,
+      });
+
+      if (allVoted) {
+        playAgainVotes.delete(roomId);
+        const updatedRoom = gameService.playAgain(roomId);
+        const publicState = roomService.getPublicState(roomId);
+
+        io.to(roomId).emit("game:playAgainStarted", publicState);
+        io.to(roomId).emit("game:roundStarted", publicState);
+        io.to(roomId).emit("game:state", publicState);
+
+        for (const p of updatedRoom.players) {
+          io.to(p.socketId).emit("game:privateHand", {
+            hand: p.hand,
+          });
+        }
+      }
     } catch (err: any) {
       socket.emit("room:error", { message: err.message });
     }

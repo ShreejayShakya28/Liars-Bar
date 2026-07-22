@@ -10,6 +10,7 @@ import { ActionPanel } from "./ActionPanel";
 import { TurnIndicator } from "./TurnIndicator";
 import { GameLog } from "./GameLog";
 import { GifOverlay } from "./GifOverlay";
+import { PlayAgainOverlay } from "./PlayAgainOverlay";
 import styles from "./GameBoard.module.css";
 
 type SeatPosition = "top" | "left" | "right" | "bottom";
@@ -91,6 +92,8 @@ export function GameBoard() {
           onDone={handleRouletteDone}
         />
       )}
+
+      <PlayAgainOverlay />
 
       <TurnIndicator
         playerName={currentPlayerName}

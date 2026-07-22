@@ -22,6 +22,8 @@ interface GameStore {
   selectedCardIds: string[];
   lastRouletteResult: RouletteResultData | null;
   log: LogEntry[];
+  playAgainVotedIds: string[];
+  playAgainAllVoted: boolean;
 
   setPublicState: (state: PublicGameState) => void;
   setHand: (hand: Card[]) => void;
@@ -31,6 +33,7 @@ interface GameStore {
   setMyPlayerId: (id: string | null) => void;
   setLastRouletteResult: (result: RouletteResultData | null) => void;
   addLog: (text: string) => void;
+  setPlayAgainStatus: (votedIds: string[], allVoted: boolean) => void;
 }
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -41,6 +44,8 @@ export const useGameStore = create<GameStore>((set) => ({
   selectedCardIds: [],
   lastRouletteResult: null,
   log: [],
+  playAgainVotedIds: [],
+  playAgainAllVoted: false,
 
   setPublicState: (state) => set({ publicState: state }),
   setHand: (hand) => set({ hand }),
@@ -58,4 +63,6 @@ export const useGameStore = create<GameStore>((set) => ({
     set((s) => ({
       log: [...s.log, { id: crypto.randomUUID(), text }],
     })),
+  setPlayAgainStatus: (votedIds, allVoted) =>
+    set({ playAgainVotedIds: votedIds, playAgainAllVoted: allVoted }),
 }));
