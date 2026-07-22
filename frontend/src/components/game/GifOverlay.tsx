@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RouletteResult } from "shared";
 import styles from "./GifOverlay.module.css";
 
@@ -10,14 +10,16 @@ interface GifOverlayProps {
 
 export function GifOverlay({ playerName, result, onDone }: GifOverlayProps) {
   const [visible, setVisible] = useState(true);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
 
   useEffect(() => {
     const timer = setTimeout(() => {
       setVisible(false);
-      onDone();
+      onDoneRef.current();
     }, 2800);
     return () => clearTimeout(timer);
-  }, [onDone]);
+  }, []);
 
   if (!visible) return null;
 

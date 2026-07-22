@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
 import type { Card, PublicPlayer, PublicGameState } from "shared";
 import { socket } from "../../services/socketClient";
 import { useGameStore } from "../../stores/gameStore";
@@ -40,6 +40,10 @@ export function GameBoard() {
     ]);
   }, []);
 
+  const handleRouletteDone = useCallback(() => {
+    setLastRouletteResult(null);
+  }, []);
+
   if (!publicState) return null;
 
   const state = publicState;
@@ -50,6 +54,9 @@ export function GameBoard() {
   const alivePlayers = players.filter((p) => p.isAlive);
   const isMyTurn = state.currentTurnPlayerId === myPlayerId;
   const canChallenge = state.challengePlayerId === myPlayerId;
+  const canSelectCards =
+    (state.phase === "WAITING_FOR_PLAY" && isMyTurn) ||
+    (state.phase === "WAITING_FOR_CHALLENGE" && canChallenge);
 
   const currentPlayerName = state.currentTurnPlayerId
     ? players.find((p) => p.id === state.currentTurnPlayerId)?.name
@@ -96,7 +103,7 @@ export function GameBoard() {
         <GifOverlay
           playerName={lastRouletteResult.playerName}
           result={lastRouletteResult.result}
-          onDone={() => setLastRouletteResult(null)}
+          onDone={handleRouletteDone}
         />
       )}
 
@@ -144,9 +151,7 @@ export function GameBoard() {
               key={card.id}
               card={card}
               selected={selectedCardIds.includes(card.id)}
-              disabled={
-                state.phase !== "WAITING_FOR_PLAY" || !isMyTurn
-              }
+              disabled={!canSelectCards}
               onClick={() => toggleCardSelection(card.id)}
             />
           ))}
