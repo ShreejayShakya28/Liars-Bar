@@ -67,14 +67,24 @@ export class GameService {
   ): { room: GameRoom; playedCards: Card[] } {
     const room = this.repo.getRoom(roomId);
     if (!room) throw new Error("Room not found");
-    if (room.phase !== "WAITING_FOR_PLAY")
+
+    const isValidPhase =
+      room.phase === "WAITING_FOR_PLAY" ||
+      room.phase === "WAITING_FOR_CHALLENGE";
+    if (!isValidPhase)
       throw new Error("Not the right phase to play cards");
 
     const player = room.players.find((p) => p.socketId === socketId);
     if (!player) throw new Error("Player not in room");
-    if (room.currentTurnPlayerId !== player.id)
-      throw new Error("Not your turn");
     if (!player.isAlive) throw new Error("You are dead");
+
+    if (room.phase === "WAITING_FOR_PLAY") {
+      if (room.currentTurnPlayerId !== player.id)
+        throw new Error("Not your turn");
+    } else {
+      if (room.challengePlayerId !== player.id)
+        throw new Error("You must call liar or it's not your turn");
+    }
 
     if (cardIds.length < 1 || cardIds.length > 3)
       throw new Error("Must play 1–3 cards");
@@ -99,6 +109,7 @@ export class GameService {
       room.players,
       player.id
     );
+    room.currentTurnPlayerId = player.id;
     room.challengePlayerId = nextPlayerId;
     room.phase = "WAITING_FOR_CHALLENGE";
 
