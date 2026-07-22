@@ -17,9 +17,6 @@ export function registerGameHandlers(
 
       for (const player of room.players) {
         if (player.isAlive) {
-          console.log(
-            `Sending ${player.hand.length} cards to ${player.name} (${player.socketId})`
-          );
           io.to(player.socketId).emit("game:privateHand", {
             hand: player.hand,
           });
@@ -31,11 +28,82 @@ export function registerGameHandlers(
   });
 
   socket.on("game:playCards", ({ roomId, cardIds }) => {
-    console.log(`Play cards in room ${roomId} by ${socket.id}`);
+    try {
+      const { room, playedCards } = gameService.playCards(
+        roomId,
+        socket.id,
+        cardIds
+      );
+
+      const player = room.players.find((p) => p.socketId === socket.id)!;
+
+      io.to(roomId).emit("game:cardsPlayed", {
+        playerId: player.id,
+        count: playedCards.length,
+        declaredRank: room.tableRank!,
+      });
+
+      const publicState = roomService.getPublicState(roomId);
+      io.to(roomId).emit("game:state", publicState);
+
+      io.to(player.socketId).emit("game:privateHand", {
+        hand: player.hand,
+      });
+    } catch (err: any) {
+      socket.emit("room:error", { message: err.message });
+    }
   });
 
   socket.on("game:callLiar", ({ roomId }) => {
-    console.log(`Call liar in room ${roomId} by ${socket.id}`);
+    try {
+      const result = gameService.callLiar(roomId, socket.id);
+      const room = result.room;
+
+      io.to(roomId).emit("game:liarRevealed", {
+        callerId: result.callerId,
+        targetId: result.targetId,
+        cards: result.revealedCards,
+        wasTruthful: result.wasTruthful,
+      });
+
+      const targetPlayer = room.players.find(
+        (p) => p.id === result.targetId
+      );
+
+      io.to(roomId).emit("game:rouletteResult", {
+        playerId: result.roulettePlayerId,
+        playerName:
+          room.players.find((p) => p.id === result.roulettePlayerId)
+            ?.name ?? "",
+        result: result.rouletteResult,
+        chamberIndex: room.players.find(
+          (p) => p.id === result.roulettePlayerId
+        )?.roulette.currentIndex ?? 0,
+        isEliminated: result.isEliminated,
+      });
+
+      const publicState = roomService.getPublicState(roomId);
+      io.to(roomId).emit("game:state", publicState);
+
+      if (room.phase === "GAME_OVER" && room.winnerId) {
+        io.to(roomId).emit("game:gameOver", {
+          winnerId: room.winnerId,
+          winnerName:
+            room.players.find((p) => p.id === room.winnerId)?.name ?? "",
+        });
+      } else if (room.phase === "WAITING_FOR_PLAY") {
+        io.to(roomId).emit("game:roundStarted", publicState);
+        for (const player of room.players) {
+          if (player.isAlive) {
+            io.to(player.socketId).emit("game:privateHand", {
+              hand: player.hand,
+            });
+          }
+        }
+      }
+    } catch (err: any) {
+      socket.emit("room:error", { message: err.message });
+    }
   });
 
   socket.on("game:requestState", ({ roomId }) => {

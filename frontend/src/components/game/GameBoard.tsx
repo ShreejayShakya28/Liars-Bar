@@ -139,21 +139,17 @@ export function GameBoard() {
           Your hand ({hand.length} card{hand.length !== 1 ? "s" : ""})
         </div>
         <div className={styles.handCards}>
-          {hand.length === 0 ? (
-            <span className={styles.noCards}>No cards received</span>
-          ) : (
-            hand.map((card) => (
-              <CardView
-                key={card.id}
-                card={card}
-                selected={selectedCardIds.includes(card.id)}
-                disabled={
-                  state.phase !== "WAITING_FOR_PLAY" || !isMyTurn
-                }
-                onClick={() => toggleCardSelection(card.id)}
-              />
-            ))
-          )}
+          {hand.map((card) => (
+            <CardView
+              key={card.id}
+              card={card}
+              selected={selectedCardIds.includes(card.id)}
+              disabled={
+                state.phase !== "WAITING_FOR_PLAY" || !isMyTurn
+              }
+              onClick={() => toggleCardSelection(card.id)}
+            />
+          ))}
         </div>
       </div>
 

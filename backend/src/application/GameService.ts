@@ -1,4 +1,4 @@
-import type { GameRoom } from "shared";
+import type { Card, GameRoom, RouletteResult } from "shared";
 import { roomRepository } from "../infrastructure/repositories/InMemoryRoomRepository.js";
 import { DeckFactory } from "../domain/rules/DeckFactory.js";
 import { ShuffleService } from "../domain/rules/ShuffleService.js";
@@ -58,6 +58,129 @@ export class GameService {
     room.phase = "WAITING_FOR_PLAY";
 
     this.repo.saveRoom(room);
+  }
+
+  playCards(
+    roomId: string,
+    socketId: string,
+    cardIds: string[]
+  ): { room: GameRoom; playedCards: Card[] } {
+    const room = this.repo.getRoom(roomId);
+    if (!room) throw new Error("Room not found");
+    if (room.phase !== "WAITING_FOR_PLAY")
+      throw new Error("Not the right phase to play cards");
+
+    const player = room.players.find((p) => p.socketId === socketId);
+    if (!player) throw new Error("Player not in room");
+    if (room.currentTurnPlayerId !== player.id)
+      throw new Error("Not your turn");
+    if (!player.isAlive) throw new Error("You are dead");
+
+    if (cardIds.length < 1 || cardIds.length > 3)
+      throw new Error("Must play 1–3 cards");
+
+    const playedCards: Card[] = [];
+    for (const cid of cardIds) {
+      const idx = player.hand.findIndex((c) => c.id === cid);
+      if (idx === -1) throw new Error(`Card ${cid} not in your hand`);
+      playedCards.push(...player.hand.splice(idx, 1));
+    }
+
+    room.discardPile.push(...playedCards);
+
+    room.lastMove = {
+      playerId: player.id,
+      cards: playedCards,
+      declaredRank: room.tableRank!,
+      timestamp: Date.now(),
+    };
+
+    const nextPlayerId = this.liarDeckRules.findNextLivingPlayer(
+      room.players,
+      player.id
+    );
+    room.challengePlayerId = nextPlayerId;
+    room.phase = "WAITING_FOR_CHALLENGE";
+
+    this.repo.saveRoom(room);
+    return { room, playedCards };
+  }
+
+  callLiar(roomId: string, socketId: string): {
+    room: GameRoom;
+    callerId: string;
+    targetId: string;
+    revealedCards: Card[];
+    wasTruthful: boolean;
+    roulettePlayerId: string;
+    rouletteResult: RouletteResult;
+    isEliminated: boolean;
+  } {
+    const room = this.repo.getRoom(roomId);
+    if (!room) throw new Error("Room not found");
+    if (room.phase !== "WAITING_FOR_CHALLENGE")
+      throw new Error("Not the right phase to call liar");
+    if (!room.lastMove) throw new Error("No cards to challenge");
+
+    const caller = room.players.find((p) => p.socketId === socketId);
+    if (!caller) throw new Error("Player not in room");
+    if (room.challengePlayerId !== caller.id)
+      throw new Error("You cannot call liar right now");
+    if (!caller.isAlive) throw new Error("You are dead");
+
+    const revealedCards = [...room.lastMove.cards];
+    const wasTruthful = this.liarDeckRules.isTruthful(
+      room.lastMove,
+      room.tableRank!
+    );
+
+    const targetId = room.lastMove.playerId;
+    const liarId = wasTruthful ? caller.id : targetId;
+
+    room.phase = "RESOLVING_LIAR";
+    this.repo.saveRoom(room);
+
+    const liar = room.players.find((p) => p.id === liarId)!;
+    const { result, newState } = this.rouletteService.pullTrigger(
+      liar.roulette
+    );
+    liar.roulette = newState;
+
+    const isEliminated = result === "SHOT";
+    if (isEliminated) {
+      liar.isAlive = false;
+      liar.hand = [];
+
+      const alive = room.players.filter((p) => p.isAlive);
+      if (alive.length <= 1) {
+        room.phase = "GAME_OVER";
+        room.winnerId = alive[0]?.id ?? null;
+        this.repo.saveRoom(room);
+        return {
+          room,
+          callerId: caller.id,
+          targetId,
+          revealedCards,
+          wasTruthful,
+          roulettePlayerId: liarId,
+          rouletteResult: result,
+          isEliminated,
+        };
+      }
+    }
+
+    this.startRound(room);
+
+    return {
+      room,
+      callerId: caller.id,
+      targetId,
+      revealedCards,
+      wasTruthful,
+      roulettePlayerId: liarId,
+      rouletteResult: result,
+      isEliminated,
+    };
   }
 }
 

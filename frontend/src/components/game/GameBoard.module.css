@@ -50,12 +50,6 @@
   gap: 8px;
 }
 
-.noCards {
-  font-size: 0.85rem;
-  color: #556;
-  font-style: italic;
-}
-
 .fullscreenBtn {
   position: absolute;
   top: 20px;
