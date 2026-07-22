@@ -11,10 +11,9 @@ export function registerGameHandlers(
     try {
       const room = gameService.startGame(roomId, socket.id);
 
-      io.to(roomId).emit(
-        "game:roundStarted",
-        roomService.getPublicState(roomId)
-      );
+      const publicState = roomService.getPublicState(roomId);
+      io.to(roomId).emit("game:state", publicState);
+      io.to(roomId).emit("game:roundStarted", publicState);
 
       for (const player of room.players) {
         if (player.isAlive) {

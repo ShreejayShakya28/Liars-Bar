@@ -1,9 +1,11 @@
 import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { socket } from "../services/socketClient";
 import { useGameStore } from "../stores/gameStore";
 import { useConnectionStore } from "../stores/connectionStore";
 
 export function useSocket() {
+  const navigate = useNavigate();
   const { setPublicState, setHand, setLastRouletteResult } = useGameStore();
   const { setConnected } = useConnectionStore();
 
@@ -22,6 +24,11 @@ export function useSocket() {
       setPublicState(state);
     });
 
+    socket.on("game:roundStarted", (state) => {
+      setPublicState(state);
+      navigate(`/game/${state.roomId}`);
+    });
+
     socket.on("game:privateHand", ({ hand }) => {
       setHand(hand);
     });
@@ -35,6 +42,7 @@ export function useSocket() {
       socket.off("disconnect");
       socket.off("room:error");
       socket.off("game:state");
+      socket.off("game:roundStarted");
       socket.off("game:privateHand");
       socket.off("game:rouletteResult");
     };
