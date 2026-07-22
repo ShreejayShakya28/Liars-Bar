@@ -29,26 +29,29 @@ export function registerGameHandlers(
 
   socket.on("game:playCards", ({ roomId, cardIds }) => {
     try {
-      const { room, playedCards } = gameService.playCards(
-        roomId,
-        socket.id,
-        cardIds
-      );
-
+      const result = gameService.playCards(roomId, socket.id, cardIds);
+      const room = result.room;
       const player = room.players.find((p) => p.socketId === socket.id)!;
 
       io.to(roomId).emit("game:cardsPlayed", {
         playerId: player.id,
-        count: playedCards.length,
+        count: result.playedCards.length,
         declaredRank: room.tableRank!,
       });
 
       const publicState = roomService.getPublicState(roomId);
       io.to(roomId).emit("game:state", publicState);
 
-      io.to(player.socketId).emit("game:privateHand", {
-        hand: player.hand,
-      });
+      if (result.won) {
+        io.to(roomId).emit("game:gameOver", {
+          winnerId: player.id,
+          winnerName: player.name,
+        });
+      } else {
+        io.to(player.socketId).emit("game:privateHand", {
+          hand: player.hand,
+        });
+      }
     } catch (err: any) {
       socket.emit("room:error", { message: err.message });
     }

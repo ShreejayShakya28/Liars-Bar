@@ -39,7 +39,10 @@ export function CardView({
   return (
     <button
       className={`${styles.card} ${selected ? styles.selected : ""} ${disabled ? styles.disabled : ""}`}
-      style={{ borderColor: color, boxShadow: selected ? `0 0 12px ${color}` : undefined }}
+      style={{
+        borderColor: color,
+        boxShadow: selected ? `0 0 12px ${color}` : undefined,
+      }}
       onClick={onClick}
       disabled={disabled}
       type="button"
@@ -47,11 +50,15 @@ export function CardView({
       <span className={styles.rank} style={{ color }}>
         {rankSymbols[card.rank]}
       </span>
-      {card.rank !== "JOKER" && (
-        <span className={styles.suit} style={{ color }}>
-          {card.rank === "ACE" ? "♠" : card.rank === "KING" ? "♛" : "♡"}
-        </span>
-      )}
+      <span className={styles.suit} style={{ color }}>
+        {card.rank === "ACE"
+          ? "♠"
+          : card.rank === "KING"
+            ? "♛"
+            : card.rank === "QUEEN"
+              ? "♡"
+              : "★"}
+      </span>
     </button>
   );
 }

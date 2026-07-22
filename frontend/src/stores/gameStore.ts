@@ -1,6 +1,11 @@
 import { create } from "zustand";
 import type { Card, PublicGameState, RouletteResult } from "shared";
 
+interface LogEntry {
+  id: string;
+  text: string;
+}
+
 interface RouletteResultData {
   playerId: string;
   playerName: string;
@@ -16,6 +21,7 @@ interface GameStore {
   hand: Card[];
   selectedCardIds: string[];
   lastRouletteResult: RouletteResultData | null;
+  log: LogEntry[];
 
   setPublicState: (state: PublicGameState) => void;
   setHand: (hand: Card[]) => void;
@@ -24,6 +30,7 @@ interface GameStore {
   setRoomId: (id: string | null) => void;
   setMyPlayerId: (id: string | null) => void;
   setLastRouletteResult: (result: RouletteResultData | null) => void;
+  addLog: (text: string) => void;
 }
 
 export const useGameStore = create<GameStore>((set) => ({
@@ -33,6 +40,7 @@ export const useGameStore = create<GameStore>((set) => ({
   hand: [],
   selectedCardIds: [],
   lastRouletteResult: null,
+  log: [],
 
   setPublicState: (state) => set({ publicState: state }),
   setHand: (hand) => set({ hand }),
@@ -46,4 +54,8 @@ export const useGameStore = create<GameStore>((set) => ({
   setRoomId: (id) => set({ roomId: id }),
   setMyPlayerId: (id) => set({ myPlayerId: id }),
   setLastRouletteResult: (result) => set({ lastRouletteResult: result }),
+  addLog: (text) =>
+    set((s) => ({
+      log: [...s.log, { id: crypto.randomUUID(), text }],
+    })),
 }));

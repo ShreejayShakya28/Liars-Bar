@@ -1,5 +1,5 @@
-import { useState, useCallback, useRef } from "react";
-import type { Card, PublicPlayer, PublicGameState } from "shared";
+import { useCallback } from "react";
+import type { PublicPlayer } from "shared";
 import { socket } from "../../services/socketClient";
 import { useGameStore } from "../../stores/gameStore";
 import { CardView } from "./CardView";
@@ -14,11 +14,6 @@ import styles from "./GameBoard.module.css";
 
 type SeatPosition = "top" | "left" | "right" | "bottom";
 
-interface LogEntry {
-  id: string;
-  text: string;
-}
-
 export function GameBoard() {
   const {
     publicState,
@@ -29,16 +24,8 @@ export function GameBoard() {
     clearSelection,
     lastRouletteResult,
     setLastRouletteResult,
+    log,
   } = useGameStore();
-
-  const [log, setLog] = useState<LogEntry[]>([]);
-
-  const addLog = useCallback((text: string) => {
-    setLog((prev) => [
-      ...prev,
-      { id: crypto.randomUUID(), text },
-    ]);
-  }, []);
 
   const handleRouletteDone = useCallback(() => {
     setLastRouletteResult(null);
@@ -49,9 +36,7 @@ export function GameBoard() {
   const state = publicState;
   const players = state.players;
   const me = players.find((p) => p.id === myPlayerId);
-  const mySeatIndex = me?.seatIndex ?? 0;
 
-  const alivePlayers = players.filter((p) => p.isAlive);
   const isMyTurn = state.currentTurnPlayerId === myPlayerId;
   const canChallenge = state.challengePlayerId === myPlayerId;
   const canSelectCards =

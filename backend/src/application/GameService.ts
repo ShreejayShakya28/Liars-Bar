@@ -64,7 +64,7 @@ export class GameService {
     roomId: string,
     socketId: string,
     cardIds: string[]
-  ): { room: GameRoom; playedCards: Card[] } {
+  ): { room: GameRoom; playedCards: Card[]; emptiedHand: boolean; won: boolean } {
     const room = this.repo.getRoom(roomId);
     if (!room) throw new Error("Room not found");
 
@@ -98,6 +98,21 @@ export class GameService {
 
     room.discardPile.push(...playedCards);
 
+    const emptiedHand = player.hand.length === 0;
+
+    if (emptiedHand) {
+      room.lastMove = {
+        playerId: player.id,
+        cards: playedCards,
+        declaredRank: room.tableRank!,
+        timestamp: Date.now(),
+      };
+      room.phase = "GAME_OVER";
+      room.winnerId = player.id;
+      this.repo.saveRoom(room);
+      return { room, playedCards, emptiedHand: true, won: true };
+    }
+
     room.lastMove = {
       playerId: player.id,
       cards: playedCards,
@@ -114,7 +129,7 @@ export class GameService {
     room.phase = "WAITING_FOR_CHALLENGE";
 
     this.repo.saveRoom(room);
-    return { room, playedCards };
+    return { room, playedCards, emptiedHand: false, won: false };
   }
 
   callLiar(roomId: string, socketId: string): {

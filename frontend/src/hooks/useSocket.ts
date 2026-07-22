@@ -6,7 +6,13 @@ import { useConnectionStore } from "../stores/connectionStore";
 
 export function useSocket() {
   const navigate = useNavigate();
-  const { setPublicState, setHand, setLastRouletteResult } = useGameStore();
+  const {
+    setPublicState,
+    setHand,
+    setLastRouletteResult,
+    addLog,
+    publicState,
+  } = useGameStore();
   const { setConnected } = useConnectionStore();
 
   useEffect(() => {
@@ -26,6 +32,7 @@ export function useSocket() {
 
     socket.on("game:roundStarted", (state) => {
       setPublicState(state);
+      addLog("New round started!");
       navigate(`/game/${state.roomId}`);
     });
 
@@ -33,8 +40,36 @@ export function useSocket() {
       setHand(hand);
     });
 
+    socket.on("game:cardsPlayed", ({ playerId, count, declaredRank }) => {
+      const name =
+        publicState?.players.find((p) => p.id === playerId)?.name ?? "Unknown";
+      addLog(`${name} played ${count} card${count > 1 ? "s" : ""}`);
+    });
+
+    socket.on("game:liarRevealed", ({ callerId, targetId, cards, wasTruthful }) => {
+      const callerName =
+        publicState?.players.find((p) => p.id === callerId)?.name ?? "Unknown";
+      const targetName =
+        publicState?.players.find((p) => p.id === targetId)?.name ?? "Unknown";
+      if (wasTruthful) {
+        addLog(`${callerName} called liar on ${targetName} — ${targetName} was truthful!`);
+      } else {
+        addLog(`${callerName} called liar on ${targetName} — ${targetName} was caught lying!`);
+      }
+    });
+
     socket.on("game:rouletteResult", (result) => {
       setLastRouletteResult(result);
+      if (result.result === "SAFE") {
+        addLog(`${result.playerName} survived roulette!`);
+      } else {
+        addLog(`${result.playerName} was shot!`);
+      }
+    });
+
+    socket.on("game:gameOver", ({ winnerId, winnerName }) => {
+      addLog(`${winnerName} wins the game!`);
+      alert(`Game Over! ${winnerName} wins!`);
     });
 
     return () => {
@@ -44,7 +79,10 @@ export function useSocket() {
       socket.off("game:state");
       socket.off("game:roundStarted");
       socket.off("game:privateHand");
+      socket.off("game:cardsPlayed");
+      socket.off("game:liarRevealed");
       socket.off("game:rouletteResult");
+      socket.off("game:gameOver");
     };
   }, []);
 }
