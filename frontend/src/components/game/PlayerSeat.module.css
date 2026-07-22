@@ -1,0 +1,77 @@
+.seat {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(22, 33, 62, 0.85);
+  border: 2px solid transparent;
+  transition: border-color 0.3s, box-shadow 0.3s;
+  z-index: 10;
+}
+
+.top {
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.left {
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: row;
+}
+
+.right {
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  flex-direction: row-reverse;
+}
+
+.bottom {
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.active {
+  border-color: #e94560;
+  box-shadow: 0 0 20px rgba(233, 69, 96, 0.4);
+}
+
+.dead {
+  opacity: 0.4;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #0f3460;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.detail {
+  font-size: 0.75rem;
+  color: #8899aa;
+}

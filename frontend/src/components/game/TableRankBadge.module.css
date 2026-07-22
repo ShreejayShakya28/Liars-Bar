@@ -1,0 +1,24 @@
+.badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: 2px solid;
+  background: rgba(22, 33, 62, 0.9);
+}
+
+.label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: #8899aa;
+}
+
+.rank {
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-family: monospace;
+  letter-spacing: 3px;
+}

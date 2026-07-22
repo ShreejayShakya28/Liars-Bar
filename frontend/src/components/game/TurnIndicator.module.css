@@ -1,0 +1,27 @@
+.indicator {
+  position: absolute;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1rem;
+  color: #eee;
+  z-index: 20;
+  text-align: center;
+}
+
+.yourTurn {
+  color: #39ff14;
+  font-weight: 700;
+  font-size: 1.2rem;
+  animation: blink 1.2s infinite;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}

@@ -1,0 +1,57 @@
+.panel {
+  position: absolute;
+  bottom: 180px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  z-index: 20;
+}
+
+.playBtn,
+.liarBtn {
+  padding: 12px 28px;
+  border: none;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.playBtn {
+  background: #e94560;
+  color: #fff;
+}
+
+.playBtn:hover {
+  opacity: 0.9;
+  transform: scale(1.05);
+}
+
+.liarBtn {
+  background: #ff6b35;
+  color: #fff;
+  animation: pulse 1.5s infinite;
+}
+
+.liarBtn:hover {
+  opacity: 0.9;
+  transform: scale(1.05);
+}
+
+.hint {
+  color: #8899aa;
+  font-size: 0.85rem;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(255, 107, 53, 0);
+  }
+}
