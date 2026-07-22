@@ -17,6 +17,9 @@ export function registerGameHandlers(
 
       for (const player of room.players) {
         if (player.isAlive) {
+          console.log(
+            `Sending ${player.hand.length} cards to ${player.name} (${player.socketId})`
+          );
           io.to(player.socketId).emit("game:privateHand", {
             hand: player.hand,
           });

@@ -30,6 +30,7 @@ export function useSocket() {
     });
 
     socket.on("game:privateHand", ({ hand }) => {
+      console.log("game:privateHand received", hand.length, "cards");
       setHand(hand);
     });
 

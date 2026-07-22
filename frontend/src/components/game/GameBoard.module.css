@@ -32,8 +32,28 @@
   left: 50%;
   transform: translateX(-50%);
   display: flex;
-  gap: 8px;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   z-index: 20;
+}
+
+.handLabel {
+  font-size: 0.75rem;
+  color: #8899aa;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.handCards {
+  display: flex;
+  gap: 8px;
+}
+
+.noCards {
+  font-size: 0.85rem;
+  color: #556;
+  font-style: italic;
 }
 
 .fullscreenBtn {
