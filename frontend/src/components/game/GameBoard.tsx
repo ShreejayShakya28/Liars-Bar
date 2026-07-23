@@ -106,6 +106,7 @@ export function GameBoard() {
           playerName={lastRouletteResult.playerName}
           result={lastRouletteResult.result}
           chamberIndex={lastRouletteResult.chamberIndex}
+          deathSegments={lastRouletteResult.deathSegments}
           onDone={handleRouletteDone}
         />
       )}

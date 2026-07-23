@@ -31,6 +31,7 @@ export interface ServerToClientEvents {
     result: RouletteResult;
     chamberIndex: number;
     isEliminated: boolean;
+    deathSegments: number;
   }) => void;
   "game:roundStarted": (data: PublicGameState) => void;
   "game:gameOver": (data: { winnerId: string; winnerName: string }) => void;

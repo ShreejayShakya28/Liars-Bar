@@ -40,6 +40,7 @@ class RoomService {
       hand: [],
       roulette: {
         segments: ROULETTE_CONFIG.SEGMENT_COUNT,
+        deathSegments: 1,
       },
     };
 
@@ -71,6 +72,7 @@ class RoomService {
       hand: [],
       roulette: {
         segments: ROULETTE_CONFIG.SEGMENT_COUNT,
+        deathSegments: 1,
       },
     };
 

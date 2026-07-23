@@ -17,6 +17,7 @@ export interface Card {
 
 export interface RouletteState {
   segments: number;
+  deathSegments: number;
 }
 
 export interface Player {

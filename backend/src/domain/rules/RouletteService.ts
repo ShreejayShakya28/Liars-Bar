@@ -3,7 +3,10 @@ import { ROULETTE_CONFIG } from "shared";
 
 export class RouletteService {
   createState(): RouletteState {
-    return { segments: ROULETTE_CONFIG.SEGMENT_COUNT };
+    return {
+      segments: ROULETTE_CONFIG.SEGMENT_COUNT,
+      deathSegments: 1,
+    };
   }
 
   pullTrigger(state: RouletteState): {
@@ -12,8 +15,14 @@ export class RouletteService {
     landingIndex: number;
   } {
     const landingIndex = Math.floor(Math.random() * state.segments);
-    const result: RouletteResult = landingIndex === 0 ? "SHOT" : "SAFE";
+    const hit = landingIndex < state.deathSegments;
+    const result: RouletteResult = hit ? "SHOT" : "SAFE";
 
-    return { result, newState: { ...state }, landingIndex };
+    const newState: RouletteState = {
+      ...state,
+      deathSegments: hit ? state.deathSegments : state.deathSegments + 1,
+    };
+
+    return { result, newState, landingIndex };
   }
 }

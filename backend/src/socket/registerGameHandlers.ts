@@ -79,6 +79,7 @@ export function registerGameHandlers(
         result: result.rouletteResult,
         chamberIndex: result.rouletteLandingIndex,
         isEliminated: result.isEliminated,
+        deathSegments: result.deathSegments,
       });
 
       const publicState = roomService.getPublicState(roomId);
@@ -90,15 +91,6 @@ export function registerGameHandlers(
           winnerName:
             room.players.find((p) => p.id === room.winnerId)?.name ?? "",
         });
-      } else if (room.phase === "WAITING_FOR_PLAY") {
-        io.to(roomId).emit("game:roundStarted", publicState);
-        for (const player of room.players) {
-          if (player.isAlive) {
-            io.to(player.socketId).emit("game:privateHand", {
-              hand: player.hand,
-            });
-          }
-        }
       }
     } catch (err: any) {
       socket.emit("room:error", { message: err.message });

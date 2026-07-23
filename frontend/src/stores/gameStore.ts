@@ -12,6 +12,7 @@ interface RouletteResultData {
   result: RouletteResult;
   chamberIndex: number;
   isEliminated: boolean;
+  deathSegments: number;
 }
 
 interface GameStore {

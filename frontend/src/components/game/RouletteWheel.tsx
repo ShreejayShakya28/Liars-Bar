@@ -30,10 +30,17 @@ function midPos(angleDeg: number, radius: number) {
   return polarToCartesian(CX, CY, radius, angleDeg);
 }
 
+const SEGMENT_ANGLES = [
+  { start: -90, end: 30 },
+  { start: 30, end: 150 },
+  { start: 150, end: 270 },
+] as const;
+
 interface RouletteWheelProps {
   playerName: string;
   result: RouletteResult;
   chamberIndex: number;
+  deathSegments: number;
   onDone: () => void;
 }
 
@@ -41,6 +48,7 @@ export function RouletteWheel({
   playerName,
   result,
   chamberIndex,
+  deathSegments,
   onDone,
 }: RouletteWheelProps) {
   const [phase, setPhase] = useState<"spinning" | "result">("spinning");
@@ -66,9 +74,7 @@ export function RouletteWheel({
 
   const isSafe = result === "SAFE";
 
-  const s0 = midPos(-30, 85);
-  const s1 = midPos(90, 85);
-  const s2 = midPos(210, 85);
+  const midAngles = [-30, 90, 210];
 
   return (
     <div className={styles.overlay}>
@@ -81,35 +87,38 @@ export function RouletteWheel({
             className={styles.wheel}
             style={{ transform: `rotate(${rotation}deg)` }}
           >
-            <path d={segmentPath(-90, 30)} fill="#1a1a2e" stroke="#333" strokeWidth="2" />
-            <path d={segmentPath(30, 150)} fill="#2d6a4f" stroke="#333" strokeWidth="2" />
-            <path d={segmentPath(150, 270)} fill="#2d6a4f" stroke="#333" strokeWidth="2" />
-
-            <text
-              x={s0.x} y={s0.y}
-              textAnchor="middle" dominantBaseline="central"
-              fontSize="36"
-            >
-              💀
-            </text>
-
-            <text
-              x={s1.x} y={s1.y}
-              textAnchor="middle" dominantBaseline="central"
-              transform={`rotate(90, ${s1.x}, ${s1.y})`}
-              fill="#a7f3d0" fontSize="16" fontWeight="700"
-            >
-              SAFE
-            </text>
-            <text
-              x={s2.x} y={s2.y}
-              textAnchor="middle" dominantBaseline="central"
-              transform={`rotate(-90, ${s2.x}, ${s2.y})`}
-              fill="#a7f3d0" fontSize="16" fontWeight="700"
-            >
-              SAFE
-            </text>
-
+            {SEGMENT_ANGLES.map((seg, i) => {
+              const isDeath = i < deathSegments;
+              const sm = midPos(midAngles[i], 85);
+              return (
+                <g key={i}>
+                  <path
+                    d={segmentPath(seg.start, seg.end)}
+                    fill={isDeath ? "#1a1a2e" : "#2d6a4f"}
+                    stroke="#333"
+                    strokeWidth="2"
+                  />
+                  {isDeath ? (
+                    <text
+                      x={sm.x} y={sm.y}
+                      textAnchor="middle" dominantBaseline="central"
+                      fontSize="36"
+                    >
+                      💀
+                    </text>
+                  ) : (
+                    <text
+                      x={sm.x} y={sm.y}
+                      textAnchor="middle" dominantBaseline="central"
+                      transform={`rotate(${midAngles[i] + 90}, ${sm.x}, ${sm.y})`}
+                      fill="#a7f3d0" fontSize="16" fontWeight="700"
+                    >
+                      SAFE
+                    </text>
+                  )}
+                </g>
+              );
+            })}
             <circle cx={CX} cy={CY} r={18} fill="#222" stroke="#555" strokeWidth="2" />
             <circle cx={CX} cy={CY} r={6} fill="#888" />
           </svg>

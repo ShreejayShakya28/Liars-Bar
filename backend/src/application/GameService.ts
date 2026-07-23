@@ -156,6 +156,7 @@ export class GameService {
     rouletteResult: RouletteResult;
     rouletteLandingIndex: number;
     isEliminated: boolean;
+    deathSegments: number;
   } {
     const room = this.repo.getRoom(roomId);
     if (!room) throw new Error("Room not found");
@@ -204,11 +205,19 @@ export class GameService {
           rouletteResult: result,
           rouletteLandingIndex: landingIndex,
           isEliminated,
+          deathSegments: liar.roulette.deathSegments,
         };
       }
     }
 
-    this.startRound(room, liarId);
+    room.lastMove = null;
+    room.phase = "WAITING_FOR_PLAY";
+    room.challengePlayerId = null;
+    room.currentTurnPlayerId = this.liarDeckRules.findNextLivingPlayer(
+      room.players,
+      liarId
+    );
+    this.repo.saveRoom(room);
 
     return {
       room,
@@ -220,6 +229,7 @@ export class GameService {
       rouletteResult: result,
       rouletteLandingIndex: landingIndex,
       isEliminated,
+      deathSegments: liar.roulette.deathSegments,
     };
   }
 
