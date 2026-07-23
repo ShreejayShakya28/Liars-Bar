@@ -15,5 +15,5 @@ export const ROOM_SETTINGS = {
 } as const;
 
 export const ROULETTE_CONFIG = {
-  CHAMBER_COUNT: 6,
+  SEGMENT_COUNT: 3,
 } as const;

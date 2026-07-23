@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { socket } from "../services/socketClient";
 import { useGameStore } from "../stores/gameStore";
 import { useConnectionStore } from "../stores/connectionStore";
+import { playSound } from "../services/sound";
 
 export function useSocket() {
   const navigate = useNavigate();
@@ -42,11 +43,14 @@ export function useSocket() {
       setHand(hand);
     });
 
-    socket.on("game:cardsPlayed", ({ playerId, count }) => {
+    socket.on("game:cardsPlayed", ({ playerId, count, declaredRank }) => {
       const ps = st().publicState;
       const name =
         ps?.players.find((p) => p.id === playerId)?.name ?? "Unknown";
       addLog(`${name} played ${count} card${count > 1 ? "s" : ""}`);
+
+      const countMap: Record<number, string> = { 1: "one", 2: "two", 3: "three" };
+      playSound(`${countMap[count]}_${declaredRank.toLowerCase()}`);
     });
 
     socket.on("game:liarRevealed", ({ callerId, targetId, cards, wasTruthful }) => {
@@ -61,6 +65,7 @@ export function useSocket() {
       } else {
         addLog(`${callerName} called liar on ${targetName} — ${targetName} was caught lying! (${cardStr})`);
       }
+      playSound("liar");
     });
 
     socket.on("game:rouletteResult", (result) => {
@@ -69,6 +74,7 @@ export function useSocket() {
         addLog(`${result.playerName} survived roulette!`);
       } else {
         addLog(`${result.playerName} was shot!`);
+        playSound("time_to_die");
       }
     });
 

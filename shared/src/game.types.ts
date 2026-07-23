@@ -16,9 +16,7 @@ export interface Card {
 }
 
 export interface RouletteState {
-  bulletIndex: number;
-  currentIndex: number;
-  chamberCount: number;
+  segments: number;
 }
 
 export interface Player {

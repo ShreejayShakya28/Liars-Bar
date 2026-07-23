@@ -77,9 +77,7 @@ export function registerGameHandlers(
           room.players.find((p) => p.id === result.roulettePlayerId)
             ?.name ?? "",
         result: result.rouletteResult,
-        chamberIndex: room.players.find(
-          (p) => p.id === result.roulettePlayerId
-        )?.roulette.currentIndex ?? 0,
+        chamberIndex: result.rouletteLandingIndex,
         isEliminated: result.isEliminated,
       });
 

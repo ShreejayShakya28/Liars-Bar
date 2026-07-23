@@ -1,0 +1,72 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.playerName {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #eee;
+}
+
+.wheelWrapper {
+  position: relative;
+  width: 320px;
+  height: 320px;
+}
+
+.pointer {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-top: 28px solid #e94560;
+  z-index: 10;
+  filter: drop-shadow(0 0 6px rgba(233, 69, 96, 0.8));
+}
+
+.wheel {
+  width: 100%;
+  height: 100%;
+  transition: transform 5s cubic-bezier(0.17, 0.67, 0.12, 0.99);
+  filter: drop-shadow(0 0 20px rgba(0, 0, 0, 0.5));
+}
+
+.outcome {
+  font-size: 1.6rem;
+  font-weight: 700;
+  padding: 8px 24px;
+  border-radius: 8px;
+  animation: fadeIn 0.3s ease-in;
+}
+
+.safe {
+  color: #52c41a;
+  background: rgba(82, 196, 26, 0.15);
+}
+
+.dead {
+  color: #e94560;
+  background: rgba(233, 69, 96, 0.15);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}

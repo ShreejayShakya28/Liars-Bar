@@ -1,6 +1,7 @@
 import { nanoid } from "nanoid";
 import { roomRepository } from "../infrastructure/repositories/InMemoryRoomRepository.js";
 import type { GameRoom, Player, PublicGameState, RoomSettings } from "shared";
+import { ROULETTE_CONFIG } from "shared";
 
 const DEFAULT_SETTINGS: RoomSettings = {
   maxPlayers: 4,
@@ -38,9 +39,7 @@ class RoomService {
       isAlive: true,
       hand: [],
       roulette: {
-        bulletIndex: Math.floor(Math.random() * 6),
-        currentIndex: 0,
-        chamberCount: 6,
+        segments: ROULETTE_CONFIG.SEGMENT_COUNT,
       },
     };
 
@@ -71,9 +70,7 @@ class RoomService {
       isAlive: true,
       hand: [],
       roulette: {
-        bulletIndex: Math.floor(Math.random() * 6),
-        currentIndex: 0,
-        chamberCount: 6,
+        segments: ROULETTE_CONFIG.SEGMENT_COUNT,
       },
     };
 
@@ -119,7 +116,7 @@ class RoomService {
         isConnected: p.isConnected,
         isAlive: p.isAlive,
         cardCount: p.hand.length,
-        rouletteChamberDisplay: p.roulette.currentIndex,
+        rouletteChamberDisplay: 0,
       })),
       currentTurnPlayerId: room.currentTurnPlayerId,
       challengePlayerId: room.challengePlayerId,

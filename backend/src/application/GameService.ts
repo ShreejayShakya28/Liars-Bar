@@ -154,6 +154,7 @@ export class GameService {
     wasTruthful: boolean;
     roulettePlayerId: string;
     rouletteResult: RouletteResult;
+    rouletteLandingIndex: number;
     isEliminated: boolean;
   } {
     const room = this.repo.getRoom(roomId);
@@ -178,7 +179,7 @@ export class GameService {
     this.repo.saveRoom(room);
 
     const liar = room.players.find((p) => p.id === liarId)!;
-    const { result, newState } = this.rouletteService.pullTrigger(
+    const { result, newState, landingIndex } = this.rouletteService.pullTrigger(
       liar.roulette
     );
     liar.roulette = newState;
@@ -201,6 +202,7 @@ export class GameService {
           wasTruthful,
           roulettePlayerId: liarId,
           rouletteResult: result,
+          rouletteLandingIndex: landingIndex,
           isEliminated,
         };
       }
@@ -216,6 +218,7 @@ export class GameService {
       wasTruthful,
       roulettePlayerId: liarId,
       rouletteResult: result,
+      rouletteLandingIndex: landingIndex,
       isEliminated,
     };
   }

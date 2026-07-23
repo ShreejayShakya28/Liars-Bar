@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { PublicPlayer } from "shared";
 import { socket } from "../../services/socketClient";
 import { useGameStore } from "../../stores/gameStore";
@@ -9,7 +9,7 @@ import { TableRankBadge } from "./TableRankBadge";
 import { ActionPanel } from "./ActionPanel";
 import { TurnIndicator } from "./TurnIndicator";
 import { GameLog } from "./GameLog";
-import { GifOverlay } from "./GifOverlay";
+import { RouletteWheel } from "./RouletteWheel";
 import { PlayAgainOverlay } from "./PlayAgainOverlay";
 import styles from "./GameBoard.module.css";
 
@@ -28,7 +28,23 @@ export function GameBoard() {
     log,
   } = useGameStore();
 
+  const [showWheel, setShowWheel] = useState(false);
+
+  useEffect(() => {
+    if (lastRouletteResult) {
+      if (lastRouletteResult.result === "SHOT") {
+        const timer = setTimeout(() => setShowWheel(true), 2000);
+        return () => clearTimeout(timer);
+      } else {
+        setShowWheel(true);
+      }
+    } else {
+      setShowWheel(false);
+    }
+  }, [lastRouletteResult]);
+
   const handleRouletteDone = useCallback(() => {
+    setShowWheel(false);
     setLastRouletteResult(null);
   }, []);
 
@@ -85,10 +101,11 @@ export function GameBoard() {
 
   return (
     <div className={styles.board}>
-      {lastRouletteResult && (
-        <GifOverlay
+      {showWheel && lastRouletteResult && (
+        <RouletteWheel
           playerName={lastRouletteResult.playerName}
           result={lastRouletteResult.result}
+          chamberIndex={lastRouletteResult.chamberIndex}
           onDone={handleRouletteDone}
         />
       )}
