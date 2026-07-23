@@ -112,21 +112,6 @@ export class GameService {
 
     room.discardPile.push(...playedCards);
 
-    const emptiedHand = player.hand.length === 0;
-
-    if (emptiedHand) {
-      room.lastMove = {
-        playerId: player.id,
-        cards: playedCards,
-        declaredRank: room.tableRank!,
-        timestamp: Date.now(),
-      };
-      room.phase = "GAME_OVER";
-      room.winnerId = player.id;
-      this.repo.saveRoom(room);
-      return { room, playedCards, emptiedHand: true, won: true };
-    }
-
     room.lastMove = {
       playerId: player.id,
       cards: playedCards,
@@ -143,7 +128,7 @@ export class GameService {
     room.phase = "WAITING_FOR_CHALLENGE";
 
     this.repo.saveRoom(room);
-    return { room, playedCards, emptiedHand: false, won: false };
+    return { room, playedCards, emptiedHand: player.hand.length === 0, won: false };
   }
 
   callLiar(roomId: string, socketId: string): {
@@ -214,10 +199,17 @@ export class GameService {
     room.lastMove = null;
     room.phase = "WAITING_FOR_PLAY";
     room.challengePlayerId = null;
-    room.currentTurnPlayerId = this.liarDeckRules.findNextLivingPlayer(
-      room.players,
-      liarId
-    );
+
+    let nextId: string | null = liarId;
+    let attempts = 0;
+    while (attempts < room.players.length) {
+      const p = room.players.find((pl) => pl.id === nextId);
+      if (p && p.isAlive && p.hand.length > 0) break;
+      nextId = this.liarDeckRules.findNextLivingPlayer(room.players, nextId);
+      if (!nextId) { nextId = liarId; break; }
+      attempts++;
+    }
+    room.currentTurnPlayerId = nextId;
     this.repo.saveRoom(room);
 
     return {

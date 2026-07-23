@@ -44,16 +44,9 @@ export function registerGameHandlers(
       const publicState = roomService.getPublicState(roomId);
       io.to(roomId).emit("game:state", publicState);
 
-      if (result.won) {
-        io.to(roomId).emit("game:gameOver", {
-          winnerId: player.id,
-          winnerName: player.name,
-        });
-      } else {
-        io.to(player.socketId).emit("game:privateHand", {
-          hand: player.hand,
-        });
-      }
+      io.to(player.socketId).emit("game:privateHand", {
+        hand: player.hand,
+      });
     } catch (err: any) {
       socket.emit("room:error", { message: err.message });
     }
