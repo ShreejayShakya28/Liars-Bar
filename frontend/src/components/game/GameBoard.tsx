@@ -52,12 +52,7 @@ export function GameBoard() {
     }
 
     if (lastRouletteResult) {
-      if (lastRouletteResult.result === "SHOT") {
-        const timer = setTimeout(() => setShowWheel(true), 2000);
-        return () => clearTimeout(timer);
-      } else {
-        setShowWheel(true);
-      }
+      setShowWheel(true);
     } else {
       setShowWheel(false);
     }
@@ -141,7 +136,7 @@ export function GameBoard() {
         />
       )}
 
-      <PlayAgainOverlay />
+      {!showReveal && !showWheel && <PlayAgainOverlay />}
 
       <TurnIndicator
         playerName={currentPlayerName}

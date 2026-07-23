@@ -67,8 +67,6 @@ export function useSocket() {
         addLog(`${callerName} called liar on ${targetName} — ${targetName} was caught lying! (${cardStr})`);
       }
       setLastReveal({ callerId, callerName, targetId, targetName, cards, wasTruthful });
-      playSound("liar");
-      playSound(wasTruthful ? "wrong_guess" : "right_guess");
     });
 
     socket.on("game:rouletteResult", (result) => {
