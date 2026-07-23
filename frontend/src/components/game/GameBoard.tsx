@@ -10,6 +10,7 @@ import { ActionPanel } from "./ActionPanel";
 import { TurnIndicator } from "./TurnIndicator";
 import { GameLog } from "./GameLog";
 import { RouletteWheel } from "./RouletteWheel";
+import { RevealOverlay } from "./RevealOverlay";
 import { PlayAgainOverlay } from "./PlayAgainOverlay";
 import styles from "./GameBoard.module.css";
 
@@ -25,12 +26,31 @@ export function GameBoard() {
     clearSelection,
     lastRouletteResult,
     setLastRouletteResult,
+    lastReveal,
+    setLastReveal,
     log,
   } = useGameStore();
 
+  const [showReveal, setShowReveal] = useState(false);
   const [showWheel, setShowWheel] = useState(false);
 
   useEffect(() => {
+    if (lastReveal) {
+      setShowReveal(true);
+    }
+  }, [lastReveal]);
+
+  const handleRevealDone = useCallback(() => {
+    setShowReveal(false);
+    setLastReveal(null);
+  }, []);
+
+  useEffect(() => {
+    if (showReveal) {
+      setShowWheel(false);
+      return;
+    }
+
     if (lastRouletteResult) {
       if (lastRouletteResult.result === "SHOT") {
         const timer = setTimeout(() => setShowWheel(true), 2000);
@@ -41,7 +61,7 @@ export function GameBoard() {
     } else {
       setShowWheel(false);
     }
-  }, [lastRouletteResult]);
+  }, [lastRouletteResult, showReveal]);
 
   const handleRouletteDone = useCallback(() => {
     setShowWheel(false);
@@ -101,6 +121,16 @@ export function GameBoard() {
 
   return (
     <div className={styles.board}>
+      {showReveal && lastReveal && (
+        <RevealOverlay
+          callerName={lastReveal.callerName}
+          targetName={lastReveal.targetName}
+          cards={lastReveal.cards}
+          wasTruthful={lastReveal.wasTruthful}
+          onDone={handleRevealDone}
+        />
+      )}
+
       {showWheel && lastRouletteResult && (
         <RouletteWheel
           playerName={lastRouletteResult.playerName}
