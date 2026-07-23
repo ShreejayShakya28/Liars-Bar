@@ -32,7 +32,7 @@ export class GameService {
     return room;
   }
 
-  startRound(room: GameRoom) {
+  startRound(room: GameRoom, afterPlayerId?: string) {
     const deck = this.shuffleService.shuffle(this.deckFactory.createDeck());
     room.deck = deck;
     room.discardPile = [];
@@ -52,8 +52,22 @@ export class GameService {
 
     room.deck = deck;
 
-    const firstPlayer = alivePlayers[0];
-    room.currentTurnPlayerId = firstPlayer.id;
+    if (afterPlayerId) {
+      const afterIndex = room.players.findIndex((p) => p.id === afterPlayerId);
+      const n = room.players.length;
+      let firstPlayerId: string | null = null;
+      for (let i = 1; i <= n; i++) {
+        const idx = (afterIndex + i) % n;
+        if (room.players[idx].isAlive) {
+          firstPlayerId = room.players[idx].id;
+          break;
+        }
+      }
+      room.currentTurnPlayerId = firstPlayerId ?? alivePlayers[0].id;
+    } else {
+      room.currentTurnPlayerId = alivePlayers[0].id;
+    }
+
     room.challengePlayerId = null;
     room.phase = "WAITING_FOR_PLAY";
 
@@ -192,7 +206,7 @@ export class GameService {
       }
     }
 
-    this.startRound(room);
+    this.startRound(room, liarId);
 
     return {
       room,
