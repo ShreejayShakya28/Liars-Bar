@@ -180,6 +180,7 @@ export class GameService {
     this.repo.saveRoom(room);
 
     const liar = room.players.find((p) => p.id === liarId)!;
+    const preDeathSegments = liar.roulette.deathSegments;
     const { result, newState, landingIndex } = this.rouletteService.pullTrigger(
       liar.roulette
     );
@@ -205,7 +206,7 @@ export class GameService {
           rouletteResult: result,
           rouletteLandingIndex: landingIndex,
           isEliminated,
-          deathSegments: liar.roulette.deathSegments,
+          deathSegments: preDeathSegments,
         };
       }
     }
@@ -229,7 +230,7 @@ export class GameService {
       rouletteResult: result,
       rouletteLandingIndex: landingIndex,
       isEliminated,
-      deathSegments: liar.roulette.deathSegments,
+      deathSegments: preDeathSegments,
     };
   }
 

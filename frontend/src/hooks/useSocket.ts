@@ -70,6 +70,9 @@ export function useSocket() {
 
     socket.on("game:rouletteResult", (result) => {
       setLastRouletteResult(result);
+      if (result.isEliminated && result.playerId === st().myPlayerId) {
+        setHand([]);
+      }
       if (result.result === "SAFE") {
         addLog(`${result.playerName} survived roulette!`);
       } else {
