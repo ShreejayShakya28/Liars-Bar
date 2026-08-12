@@ -49,7 +49,7 @@ export function HomePage() {
     <div className={styles.container}>
       <div className={styles.card}>
         <h1 className={styles.title}>Liar's Bar</h1>
-        <p className={styles.subtitle}>Bluff. Bet. Survive.</p>
+        <p className={styles.subtitle}>Drake. Bet. Survive.</p>
 
         <input
           className={styles.input}

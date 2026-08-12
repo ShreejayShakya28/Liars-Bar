@@ -1,3 +1,4 @@
+
 # Liar's Bar — Development Plan
 
 > Browser multiplayer game (3–4 players) inspired by Liar's Bar / Liar's Deck.
@@ -27,8 +28,8 @@
 ---
 
 ## Phase 3: Core Game Engine (Server)
-
-- [ ] DeckFactory (20 cards: 6A, 6K, 6Q, 2J)
+### TO DO
+- [ ] DeckFactory (20 cards: 6A, 6K, 6Q, 2J)  Make for a 3 player game (4A, 4K, 4Q, 3J) deck sounds good.
 - [ ] ShuffleService (Fisher-Yates)
 - [ ] Deal 5 cards per player
 - [ ] Pick random table rank and starting player
