@@ -48,7 +48,7 @@ export function HomePage() {
   return (
     <div className={styles.container}>
       <div className={styles.card}>
-        <h1 className={styles.title}>Liar's Bar</h1>
+        <h1 className={styles.title}>Change's Bar</h1>
         <p className={styles.subtitle}>Bluff. Bet. Survive.</p>
 
         <input
